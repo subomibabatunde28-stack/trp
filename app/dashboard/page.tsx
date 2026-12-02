@@ -115,7 +115,7 @@ export default function DashboardPage() {
 
         if (accountProfile.account_type !== "landlord") {
           if (accountProfile.account_type === "agent") {
-            router.replace("/agent/dashboard");
+            router.replace("/agents/dashboard");
           } else {
             router.replace("/tenant/dashboard");
           }

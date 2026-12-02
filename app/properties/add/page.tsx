@@ -1,7 +1,13 @@
 
 "use client";
 
-import { useEffect, useState, type ChangeEvent, type FormEvent } from "react";
+import {
+  useEffect,
+  useRef,
+  useState,
+  type ChangeEvent,
+  type FormEvent,
+} from "react";
 import { useRouter } from "next/navigation";
 import Navbar from "@/components/navbar";
 import Footer from "@/components/footer";
@@ -15,7 +21,7 @@ const states = [
   "Kogi", "Kwara", "Lagos", "Nasarawa", "Niger",
   "Ogun", "Ondo", "Osun", "Oyo", "Plateau",
   "Rivers", "Sokoto", "Taraba", "Yobe", "Zamfara",
-  "Federal Capital Territory"
+  "Federal Capital Territory",
 ];
 
 const MAX_PHOTOS = 6;
@@ -23,6 +29,7 @@ const MAX_FILE_SIZE = 5 * 1024 * 1024;
 
 export default function AddPropertyPage() {
   const router = useRouter();
+  const fileInputRef = useRef<HTMLInputElement>(null);
 
   const [form, setForm] = useState({
     title: "",
@@ -74,6 +81,8 @@ export default function AddPropertyPage() {
 
     const files = Array.from(event.target.files || []);
 
+    if (!files.length) return;
+
     if (selectedImages.length + files.length > MAX_PHOTOS) {
       setError(`You can upload a maximum of ${MAX_PHOTOS} photos.`);
       event.target.value = "";
@@ -108,6 +117,8 @@ export default function AddPropertyPage() {
     setSelectedImages((previous) =>
       previous.filter((_, imageIndex) => imageIndex !== index)
     );
+
+    setError("");
   }
 
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
@@ -223,7 +234,6 @@ export default function AddPropertyPage() {
     } catch (err: unknown) {
       console.error("Property submission error:", err);
 
-      // Clean up uploaded files and the pending record if submission fails.
       if (uploadedPaths.length > 0) {
         await supabase.storage
           .from("property-images")
@@ -315,31 +325,64 @@ export default function AddPropertyPage() {
 
             <section className="property-form-section">
               <h2>Property photos</h2>
+
               <p className="property-photo-description">
-                Upload clear photos of the property. You can select up to
+                Upload clear photos of your property. You can add up to
                 six images, with a maximum size of 5 MB each.
               </p>
 
-              <label
-                htmlFor="property-images"
-                className="property-photo-upload"
-              >
-                <span className="property-photo-upload-icon">+</span>
-                <strong>Add property photos</strong>
-                <span>Choose images from your device</span>
+              <div className="property-photo-upload-area">
                 <input
+                  ref={fileInputRef}
                   id="property-images"
+                  className="property-photo-input"
                   type="file"
                   accept="image/*"
                   multiple
                   onChange={handleImageChange}
                   disabled={selectedImages.length >= MAX_PHOTOS}
                 />
-              </label>
 
-              <p className="property-photo-count">
-                {selectedImages.length} of {MAX_PHOTOS} photos selected
-              </p>
+                <button
+                  type="button"
+                  className="property-photo-upload"
+                  onClick={() => fileInputRef.current?.click()}
+                  disabled={selectedImages.length >= MAX_PHOTOS}
+                >
+                  <span className="property-photo-upload-icon">
+                    {selectedImages.length >= MAX_PHOTOS ? "✓" : "+"}
+                  </span>
+
+                  <strong>
+                    {selectedImages.length >= MAX_PHOTOS
+                      ? "Photo limit reached"
+                      : selectedImages.length > 0
+                      ? "Add more photos"
+                      : "Add property photos"}
+                  </strong>
+
+                  <span>
+                    {selectedImages.length >= MAX_PHOTOS
+                      ? "Remove a photo to add another"
+                      : "Click to browse your device"}
+                  </span>
+                </button>
+              </div>
+
+              <div className="property-photo-progress">
+                <span>
+                  {selectedImages.length} of {MAX_PHOTOS} photos selected
+                </span>
+
+                <div className="property-photo-progress-track">
+                  <div
+                    className="property-photo-progress-fill"
+                    style={{
+                      width: `${(selectedImages.length / MAX_PHOTOS) * 100}%`,
+                    }}
+                  />
+                </div>
+              </div>
 
               {previewUrls.length > 0 && (
                 <div className="property-photo-preview-grid">
@@ -349,10 +392,16 @@ export default function AddPropertyPage() {
                         src={url}
                         alt={`Property preview ${index + 1}`}
                       />
+
+                      <span className="property-photo-number">
+                        Photo {index + 1}
+                      </span>
+
                       <button
                         type="button"
                         onClick={() => removeImage(index)}
                         aria-label={`Remove photo ${index + 1}`}
+                        title="Remove photo"
                       >
                         ×
                       </button>
@@ -489,6 +538,7 @@ export default function AddPropertyPage() {
                     onChange={updateField}
                     required
                   />
+
                   <small>
                     Include known agency, legal or other move-in fees.
                   </small>

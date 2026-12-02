@@ -1,6 +1,6 @@
-
 import type { Metadata } from "next";
 import "./globals.css";
+import LiveLocationTracker from "@/components/live-location-tracker";
 
 export const metadata: Metadata = {
   title: "TRP | Trusted Rental Property",
@@ -15,7 +15,10 @@ export default function RootLayout({
 }>) {
   return (
     <html lang="en">
-      <body>{children}</body>
+      <body>
+        <LiveLocationTracker />
+        {children}
+      </body>
     </html>
   );
 }

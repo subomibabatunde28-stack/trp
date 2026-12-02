@@ -5,46 +5,57 @@ import Link from "next/link";
 import Navbar from "@/components/navbar";
 import Footer from "@/components/footer";
 
+const fallbackImage =
+  "https://apartments.ng/oc-content/plugins/blog/img/blog/1452.webp";
+
 const categories = [
   {
     value: "all",
     label: "All properties",
-    image: "https://images.unsplash.com/photo-1600585154340-be6161a56a0c?w=700",
+    image:
+      "https://www.nairaland.com/attachments/16672187_20221209120855_jpeg8d7606d4a1b094685f7aa5be5501d661",
   },
   {
     value: "self-contained",
     label: "Self-contained",
-    image: "https://images.unsplash.com/photo-1600210492486-724fe5c67fb0?w=700",
+    image:
+      "https://apartments.ng/oc-content/plugins/blog/img/blog/1452.webp",
   },
   {
     value: "apartments",
     label: "Apartments",
-    image: "https://images.unsplash.com/photo-1600607687939-ce8a6c25118c?w=700",
+    image:
+      "https://images.nigeriapropertycentre.com/properties/images/thumbs/3115208/068d63bbee174e-mini-flat-mini-flats-for-rent-badore-ajah-lagos.jpg",
   },
   {
     value: "room",
     label: "Single rooms",
-    image: "https://images.unsplash.com/photo-1616486338812-3dadae4b4ace?w=700",
+    image:
+      "https://images.propertypro.ng/large/Ws2Fe-newly-built-a-room-self-contain-cuU4YtyhNG7IJmgVDwLu.jpeg",
   },
   {
     value: "duplex",
     label: "Duplexes",
-    image: "https://images.unsplash.com/photo-1600047509807-ba8f99d2cdde?w=700",
+    image:
+      "https://images.nigeriapropertycentre.com/properties/images/thumbs/3185578/0690a777f5dd06-luxurious-4-bedroom-fully-detached-duplex-with-bq-and-swimming-pool-detached-duplexes-for-rent-sangotedo-ajah-lagos.jpg",
   },
   {
     value: "bungalow",
     label: "Bungalows",
-    image: "https://images.unsplash.com/photo-1600566753086-00f18fb6b3ea?w=700",
+    image:
+      "https://www.nairaland.com/attachments/11584543_img20141028111517_jpegc1406a9be5a2e6197ed318450ee60287",
   },
   {
     value: "detached-house",
     label: "Detached houses",
-    image: "https://images.unsplash.com/photo-1600596542815-ffad4c1539a9?w=700",
+    image:
+      "https://www.nairaland.com/attachments/13179805_img20210222wa0045_jpegcad0ca2d68a00d7e0d22683f701486ed",
   },
   {
     value: "terraced-house",
     label: "Terraced houses",
-    image: "https://images.unsplash.com/photo-1600607687920-4e2a09cf159d?w=700",
+    image:
+      "https://cdn.sanity.io/images/4d9ic0uc/production/4edf6405b23050a4baf52421f2e9fe596ea826e5-1080x1080.webp",
   },
 ];
 
@@ -110,8 +121,15 @@ export default function PropertiesPage() {
                   <div className="properties-category-image">
                     <img
                       src={category.image}
-                      alt={category.label}
+                      alt={`${category.label} in Nigeria`}
                       loading="lazy"
+                      onError={(event) => {
+                        const image = event.currentTarget;
+
+                        if (image.src !== fallbackImage) {
+                          image.src = fallbackImage;
+                        }
+                      }}
                     />
                   </div>
 

@@ -97,10 +97,12 @@ export default function MyPropertiesPage() {
               <span className="dashboard-eyebrow">
                 PROPERTY MANAGEMENT
               </span>
+
               <h1>My properties</h1>
+
               <p>
-                View and keep track of the properties you have
-                submitted to TRP.
+                View and manage the properties you have submitted
+                to TRP.
               </p>
             </div>
 
@@ -117,12 +119,14 @@ export default function MyPropertiesPage() {
               <span>Total properties</span>
               <strong>{properties.length}</strong>
             </div>
+
             <div>
               <span>Pending review</span>
               <strong>
                 {properties.filter((p) => p.status === "pending").length}
               </strong>
             </div>
+
             <div>
               <span>Approved</span>
               <strong>
@@ -142,11 +146,14 @@ export default function MyPropertiesPage() {
           ) : properties.length === 0 ? (
             <div className="my-properties-empty">
               <div className="my-properties-empty-icon">⌂</div>
+
               <h2>No properties submitted yet</h2>
+
               <p>
-                Your submitted properties will appear here so you can
-                monitor their verification status.
+                Properties you submit will appear here. You can
+                also track their review status.
               </p>
+
               <Link
                 href="/properties/add"
                 className="my-properties-add-button"
@@ -166,9 +173,12 @@ export default function MyPropertiesPage() {
                       <span className="my-property-type">
                         {property.property_type}
                       </span>
+
                       <h2>{property.title}</h2>
+
                       <p>
-                        {property.area}, {property.city}, {property.state}
+                        {property.area}, {property.city},{" "}
+                        {property.state}
                       </p>
                     </div>
 
@@ -186,6 +196,7 @@ export default function MyPropertiesPage() {
                   <div className="my-property-details">
                     <span>{property.bedrooms} Bedrooms</span>
                     <span>{property.bathrooms} Bathrooms</span>
+
                     <span>
                       {property.payment_period === "yearly"
                         ? "Per year"
@@ -196,22 +207,34 @@ export default function MyPropertiesPage() {
                   </div>
 
                   <div className="my-property-bottom">
-                    <div>
+                    <div className="my-property-price-info">
                       <strong>
                         {formatPrice(Number(property.rent_amount))}
                       </strong>
+
                       <small>
                         Submitted {formatDate(property.created_at)}
                       </small>
                     </div>
 
-                    <span className="my-property-review">
-                      {property.status === "pending"
-                        ? "Awaiting verification"
-                        : property.status === "approved"
-                        ? "Verified listing"
-                        : "Review required"}
-                    </span>
+                    <div className="my-property-actions">
+                      <span
+                        className={`my-property-review review-${property.status}`}
+                      >
+                        {property.status === "pending"
+                          ? "Awaiting review"
+                          : property.status === "approved"
+                          ? "Verified listing"
+                          : "Review required"}
+                      </span>
+
+                      <Link
+                        href={`/properties/edit/${property.id}`}
+                        className="my-property-edit-button"
+                      >
+                        Edit property
+                      </Link>
+                    </div>
                   </div>
                 </article>
               ))}
@@ -221,6 +244,40 @@ export default function MyPropertiesPage() {
       </main>
 
       <Footer />
+
+      <style jsx>{`
+        .my-property-actions {
+          display: flex;
+          flex-direction: column;
+          align-items: flex-end;
+          justify-content: center;
+          gap: 12px;
+          min-width: 150px;
+        }
+
+        .my-property-review {
+          display: block;
+          text-align: right;
+        }
+
+        .my-property-edit-button {
+          display: inline-flex;
+          align-items: center;
+          justify-content: center;
+          white-space: nowrap;
+        }
+
+        @media (max-width: 640px) {
+          .my-property-actions {
+            align-items: flex-start;
+            min-width: 0;
+          }
+
+          .my-property-review {
+            text-align: left;
+          }
+        }
+      `}</style>
     </>
   );
 }
